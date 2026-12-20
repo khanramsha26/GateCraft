@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GateCraft — Digital Logic Simulator</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">G</div>
+        <div>
+          <h1>GateCraft</h1>
+          <p>Digital Logic Simulator</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="save-status" id="saveStatus">All changes saved</span>
+        <button class="secondary-btn" id="exportBtn">Export JSON</button>
+        <button class="secondary-btn" id="importBtn">Import JSON</button>
+        <input
+          type="file"
+          id="fileInput"
+          accept=".json,application/json"
+          hidden
+        />
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>Components</h2>
+          <p class="panel-description">
+            Click to add components to your board.
+          </p>
+
+          <div class="component-list">
+            <button class="component-btn" data-type="INPUT">
+              <span class="component-symbol input-symbol">IN</span>
+              <span>Toggle Input</span>
+              <span class="add-symbol">+</span>
+            </button>
+
+            <button class="component-btn" data-type="AND">
+              <span class="component-symbol">AND</span>
+              <span>AND Gate</span>
+              <span class="add-symbol">+</span>
+            </button>
+
+            <button class="component-btn" data-type="OR">
+              <span class="component-symbol">OR</span>
+              <span>OR Gate</span>
+              <span class="add-symbol">+</span>
+            </button>
+
+            <button class="component-btn" data-type="NOT">
+              <span class="component-symbol">NOT</span>
+              <span>NOT Gate</span>
+              <span class="add-symbol">+</span>
+            </button>
+
+            <button class="component-btn" data-type="XOR">
+              <span class="component-symbol">XOR</span>
+              <span>XOR Gate</span>
+              <span class="add-symbol">+</span>
+            </button>
+
+            <button class="component-btn" data-type="LED">
+              <span class="component-symbol led-symbol">LED</span>
+              <span>LED Output</span>
+              <span class="add-symbol">+</span>
+            </button>
+
+            <button class="component-btn" data-type="NOR">
+              <span class="component-symbol">NOR</span>
+              <span>NOR Gate</span>
+              <span class="add-symbol">+</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Simulation</h2>
+
+          <div class="simulation-buttons">
+            <button id="playBtn" class="primary-btn">▶ Play</button>
+            <button id="pauseBtn" class="secondary-btn">Ⅱ Pause</button>
+            <button id="stepBtn" class="secondary-btn">Step →</button>
+          </div>
+
+          <div class="speed-control">
+            <div class="control-heading">
+              <label for="speedInput">Tick Speed</label>
+              <span id="speedValue">2 ticks/sec</span>
+            </div>
+            <input type="range" id="speedInput" min="1" max="10" value="2" />
+          </div>
+
+          <div class="tick-display">
+            <span>Current Tick</span>
+            <strong id="tickCount">0</strong>
+          </div>
+
+          <div class="simulation-status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="simulationStatus">Simulation paused</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Presets</h2>
+          <p class="panel-description">Load a ready-made circuit.</p>
+          <button id="halfAdderBtn" class="preset-btn">
+            ＋ Load Half Adder
+          </button>
+          <button id="srLatchBtn" class="preset-btn">＋ Load SR-Latch</button>
+        </section>
+
+        <section class="panel">
+          <h2>Selection</h2>
+          <div id="selectionInfo" class="selection-info">Nothing selected</div>
+          <button id="deleteBtn" class="danger-btn" disabled>
+            Delete Selected
+          </button>
+          <button id="deleteWireBtn" class="secondary-btn full-btn" disabled>
+            Delete Selected Wire
+          </button>
+        </section>
+
+        <section class="panel instructions">
+          <h2>Quick Guide</h2>
+          <p><b>Place:</b> Click a component.</p>
+          <p><b>Move:</b> Drag a component.</p>
+          <p><b>Wire:</b> Output pin → Input pin.</p>
+          <p><b>Input:</b> Click a Toggle Input.</p>
+          <p><b>Delete wire:</b> Click a wire.</p>
+          <p><b>Select:</b> Click a component.</p>
+          <p><b>Delete:</b> Select then press Delete.</p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <div class="workspace-header">
+          <div>
+            <h2>Circuit Workspace</h2>
+            <p>Fixed grid · SVG rendering · Live logic signals</p>
+          </div>
+
+          <div class="workspace-actions">
+            <button id="clearBtn" class="secondary-btn">Clear Board</button>
+            <span id="nodeCount">0 Components</span>
+            <span id="wireCount">0 Wires</span>
+          </div>
+        </div>
+
+        <div class="board-container">
+          <svg
+            id="circuitBoard"
+            viewBox="0 0 1200 760"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <pattern
+                id="gridPattern"
+                width="24"
+                height="24"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 24 0 L 0 0 0 24"
+                  fill="none"
+                  stroke="#293447"
+                  stroke-width="0.8"
+                />
+              </pattern>
+
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <rect width="1200" height="760" fill="#111827" />
+            <rect width="1200" height="760" fill="url(#gridPattern)" />
+
+            <g id="wireLayer"></g>
+            <g id="previewLayer"></g>
+            <g id="nodeLayer"></g>
+          </svg>
+
+          <div id="emptyMessage" class="empty-message">
+            <div class="empty-icon">⌁</div>
+            <h3>Your circuit workspace is empty</h3>
+            <p>Add components from the left panel to start building.</p>
+          </div>
+        </div>
+
+        <div class="workspace-footer">
+          <div class="legend">
+            <span><i class="legend-dot low"></i> LOW (0)</span>
+            <span><i class="legend-dot high"></i> HIGH (1)</span>
+          </div>
+          <span id="connectionHint">Ready to build your circuit</span>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
